@@ -1,0 +1,6 @@
+@echo off
+title Digital Literacy Portal + Waylo Windows Agent
+echo Starting Waylo Windows Red-Dot Overlay Agent on http://127.0.0.1:8765 ...
+start "Waylo Windows Agent" python "%~dp0windows_agent\agent.py"
+echo Starting Digital Literacy Portal on http://127.0.0.1:5000 ...
+python "%~dp0app.py"

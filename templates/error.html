@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="portal-card p-4 p-md-5 text-center">
+            <div class="display-4 fw-bold text-primary mb-2">{{ code }}</div>
+            <h1 class="h2 fw-bold mb-3">{{ title }}</h1>
+            <p class="fs-5 text-secondary mb-4">{{ message }}</p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{{ url_for('index') }}" class="btn btn-elder btn-portal-primary">
+                    <i class="bi bi-house-door"></i> {{ ui.nav_home }}
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-elder btn-outline-dark">
+                    <i class="bi bi-grid"></i> {{ ui.nav_dashboard }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

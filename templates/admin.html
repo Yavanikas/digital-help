@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-gear-wide-connected me-2 text-primary"></i>Administrator Dashboard</h1>
+        <p class="text-secondary mb-0">Manage learning modules, lessons, quiz questions, and view learner progress.</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-elder btn-outline-primary">
+        <i class="bi bi-eye"></i> Preview Learner Dashboard
+    </a>
+</div>
+
+<!-- Stats Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="portal-card p-3 text-center">
+            <div class="display-6 fw-bold text-primary">{{ stats.learners }}</div>
+            <div class="fw-bold text-secondary">Registered Learners</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="portal-card p-3 text-center">
+            <div class="display-6 fw-bold text-success">{{ stats.modules }}</div>
+            <div class="fw-bold text-secondary">Learning Modules</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="portal-card p-3 text-center">
+            <div class="display-6 fw-bold text-warning">{{ stats.lessons }}</div>
+            <div class="fw-bold text-secondary">Total Lessons</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="portal-card p-3 text-center">
+            <div class="display-6 fw-bold text-danger">{{ stats.questions }}</div>
+            <div class="fw-bold text-secondary">Quiz Questions</div>
+        </div>
+    </div>
+</div>
+
+{% if edit_lesson %}
+<!-- Edit Lesson Panel -->
+<section class="portal-card p-4 mb-4 border-primary">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold text-primary mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Lesson: {{ edit_lesson.title }}</h2>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">Cancel Edit</a>
+    </div>
+    <form method="post" action="{{ url_for('admin_edit_lesson', lesson_id=edit_lesson.id) }}">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label fw-bold">Module</label>
+                <select name="module_id" class="form-select form-select-elder" required>
+                    {% for m in modules %}
+                    <option value="{{ m.id }}" {% if m.id == edit_lesson.module_id %}selected{% endif %}>{{ m.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-bold">Lesson Title (English)</label>
+                <input type="text" name="title" class="form-control form-control-elder" value="{{ edit_lesson.title }}" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Minutes</label>
+                <input type="number" name="estimated_minutes" class="form-control form-control-elder" value="{{ edit_lesson.estimated_minutes }}" min="1" max="60" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Lesson Title (Kannada - optional)</label>
+                <input type="text" name="title_kn" class="form-control" value="{{ edit_lesson.title_kn or '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Lesson Title (Hindi - optional)</label>
+                <input type="text" name="title_hi" class="form-control" value="{{ edit_lesson.title_hi or '' }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-bold">Introduction</label>
+                <textarea name="introduction" class="form-control" rows="2" required>{{ edit_lesson.introduction }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Introduction (Kannada - optional)</label>
+                <textarea name="introduction_kn" class="form-control" rows="2">{{ edit_lesson.introduction_kn or '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Introduction (Hindi - optional)</label>
+                <textarea name="introduction_hi" class="form-control" rows="2">{{ edit_lesson.introduction_hi or '' }}</textarea>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label fw-bold">Practice Activity</label>
+                <textarea name="practice_activity" class="form-control" rows="2" required>{{ edit_lesson.practice_activity }}</textarea>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Illustration Type</label>
+                <select name="illustration_key" class="form-select">
+                    {% for ikey in ['smartphone', 'phone_buttons', 'touch_gestures', 'wifi', 'calling', 'browser', 'scam_shield', 'upi_safe'] %}
+                    <option value="{{ ikey }}" {% if edit_lesson.illustration_key == ikey %}selected{% endif %}>{{ ikey }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-bold">Numbered Steps (one step per line)</label>
+                <textarea name="steps_text" class="form-control" rows="5" required>{% for s in edit_steps %}{{ s.instruction }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-elder btn-portal-primary">Save Lesson Changes</button>
+            </div>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+{% if edit_question %}
+<!-- Edit Quiz Question Panel -->
+<section class="portal-card p-4 mb-4 border-success">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold text-success mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Quiz Question #{{ edit_question.id }}</h2>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">Cancel Edit</a>
+    </div>
+    <form method="post" action="{{ url_for('admin_edit_question', question_id=edit_question.id) }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Module</label>
+                <select name="module_id" class="form-select" required>
+                    {% for m in modules %}
+                    <option value="{{ m.id }}" {% if m.id == edit_question.module_id %}selected{% endif %}>{{ m.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label fw-bold">Question</label>
+                <input type="text" name="question_text" class="form-control" value="{{ edit_question.question_text }}" required>
+            </div>
+            <div class="col-md-6"><label class="form-label fw-bold">Option A</label><input type="text" name="option_a" class="form-control" value="{{ edit_question.option_a }}" required></div>
+            <div class="col-md-6"><label class="form-label fw-bold">Option B</label><input type="text" name="option_b" class="form-control" value="{{ edit_question.option_b }}" required></div>
+            <div class="col-md-6"><label class="form-label fw-bold">Option C</label><input type="text" name="option_c" class="form-control" value="{{ edit_question.option_c }}" required></div>
+            <div class="col-md-6"><label class="form-label fw-bold">Option D</label><input type="text" name="option_d" class="form-control" value="{{ edit_question.option_d }}" required></div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Correct Option</label>
+                <select name="correct_option" class="form-select" required>
+                    {% for letter in ['A', 'B', 'C', 'D'] %}
+                    <option value="{{ letter }}" {% if edit_question.correct_option == letter %}selected{% endif %}>{{ letter }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-9">
+                <label class="form-label fw-bold">Explanation</label>
+                <input type="text" name="explanation" class="form-control" value="{{ edit_question.explanation }}" required>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-elder btn-portal-green">Save Question Changes</button>
+            </div>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+<!-- Admin Sections -->
+<div class="row g-4 mb-4">
+    <!-- Add New Module -->
+    <div class="col-lg-5">
+        <div class="portal-card p-4 h-100">
+            <h2 class="h4 fw-bold mb-3"><i class="bi bi-folder-plus me-2 text-primary"></i>Add New Learning Module</h2>
+            <form method="post" action="{{ url_for('admin_add_module') }}">
+                <div class="mb-2">
+                    <label class="form-label fw-bold">Module Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g., Video Calling with Family" required>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Title (Kannada)</label>
+                        <input type="text" name="title_kn" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Title (Hindi)</label>
+                        <input type="text" name="title_hi" class="form-control form-control-sm">
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-bold">Description</label>
+                    <textarea name="description" class="form-control" rows="2" placeholder="Explain clearly what seniors will learn." required></textarea>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Accent Colour</label>
+                        <select name="accent_color" class="form-select">
+                            <option value="soft-blue">Soft Blue</option>
+                            <option value="muted-green">Muted Green</option>
+                            <option value="soft-amber">Soft Amber</option>
+                            <option value="soft-rose">Soft Rose</option>
+                            <option value="soft-teal">Soft Teal</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Icon Class</label>
+                        <select name="icon" class="form-select">
+                            <option value="bi-phone">Phone (bi-phone)</option>
+                            <option value="bi-chat-dots">Chat (bi-chat-dots)</option>
+                            <option value="bi-globe2">Globe (bi-globe2)</option>
+                            <option value="bi-shield-check">Shield (bi-shield-check)</option>
+                            <option value="bi-compass">Compass (bi-compass)</option>
+                            <option value="bi-heart">Heart (bi-heart)</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-elder btn-portal-primary w-100">Add Module</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add New Lesson -->
+    <div class="col-lg-7">
+        <div class="portal-card p-4 h-100">
+            <h2 class="h4 fw-bold mb-3"><i class="bi bi-file-earmark-plus me-2 text-success"></i>Add New Lesson</h2>
+            <form method="post" action="{{ url_for('admin_add_lesson') }}">
+                <div class="row g-2 mb-2">
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">Module</label>
+                        <select name="module_id" class="form-select" required>
+                            {% for m in modules %}
+                            <option value="{{ m.id }}">{{ m.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">Lesson Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="Simple clear title" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Mins</label>
+                        <input type="number" name="estimated_minutes" class="form-control" value="5" min="1" max="60" required>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-bold">Introduction</label>
+                    <textarea name="introduction" class="form-control" rows="2" placeholder="Friendly plain-English introduction" required></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-bold">Numbered Steps (enter one step per line)</label>
+                    <textarea name="steps_text" class="form-control" rows="3" placeholder="Step 1 instruction&#10;Step 2 instruction&#10;Step 3 instruction" required></textarea>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">Practice Activity</label>
+                        <input type="text" name="practice_activity" class="form-control" placeholder="Short safe practice task for the learner">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Illustration</label>
+                        <select name="illustration_key" class="form-select">
+                            <option value="smartphone">General Smartphone</option>
+                            <option value="phone_buttons">Phone Buttons</option>
+                            <option value="touch_gestures">Touch Gestures</option>
+                            <option value="wifi">Wi-Fi</option>
+                            <option value="calling">Calling &amp; Messaging</option>
+                            <option value="scam_shield">Safety Shield</option>
+                            <option value="upi_safe">Safe UPI</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-elder btn-portal-green w-100">Add Lesson</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Registered Learners & Progress -->
+<section class="portal-card p-4 mb-4">
+    <h2 class="h4 fw-bold mb-3"><i class="bi bi-people-fill me-2 text-primary"></i>Registered Learners &amp; Progress</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username / Email</th>
+                    <th>Language</th>
+                    <th>Lessons Completed</th>
+                    <th>Quizzes &amp; Avg Score</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lr in learners %}
+                {% set pct = ((lr.completed_lessons / total_lesson_count) * 100)|round|int if total_lesson_count > 0 else 0 %}
+                <tr>
+                    <td class="fw-bold">{{ lr.full_name }}</td>
+                    <td>{{ lr.username }}<br><small class="text-secondary">{{ lr.email }}</small></td>
+                    <td><span class="badge text-bg-light border">{{ lr.preferred_language|upper }}</span></td>
+                    <td>
+                        <div class="fw-semibold mb-1">{{ lr.completed_lessons }} / {{ total_lesson_count }} ({{ pct }}%)</div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: {{ pct }}%;"></div>
+                        </div>
+                    </td>
+                    <td>{{ lr.quiz_count }} attempts • <strong>{{ lr.avg_quiz_pct }}%</strong></td>
+                    <td class="small text-secondary">{{ lr.created_at }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-secondary">No learners registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Lessons Management Table -->
+<section class="portal-card p-4 mb-4">
+    <h2 class="h4 fw-bold mb-3"><i class="bi bi-journal-text me-2 text-success"></i>Manage Lessons ({{ lessons|length }})</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Lesson Title</th>
+                    <th>Time</th>
+                    <th>Steps</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in lessons %}
+                <tr>
+                    <td><span class="badge text-bg-light border">{{ l.module_title }}</span></td>
+                    <td class="fw-semibold"><a href="{{ url_for('view_lesson', lesson_id=l.id) }}" class="text-decoration-none">{{ l.title }}</a></td>
+                    <td>{{ l.estimated_minutes }} mins</td>
+                    <td>{{ l.step_count }}</td>
+                    <td class="d-flex gap-2">
+                        <a href="{{ url_for('admin_edit_lesson', lesson_id=l.id) }}" class="btn btn-sm btn-outline-primary fw-bold">Edit</a>
+                        <form method="post" action="{{ url_for('admin_delete_lesson', lesson_id=l.id) }}"
+                              onsubmit="return confirm('Delete this lesson?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Quiz Questions Manager -->
+<section class="portal-card p-4">
+    <h2 class="h4 fw-bold mb-3"><i class="bi bi-patch-question-fill me-2 text-warning"></i>Manage Quiz Questions ({{ questions|length }})</h2>
+    <form method="post" action="{{ url_for('admin_add_question') }}" class="p-3 rounded-4 bg-light border mb-4">
+        <h3 class="h6 fw-bold mb-3">Add New Quiz Question</h3>
+        <div class="row g-2">
+            <div class="col-md-4">
+                <select name="module_id" class="form-select" required>
+                    {% for m in modules %}
+                    <option value="{{ m.id }}">{{ m.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-8">
+                <input type="text" name="question_text" class="form-control" placeholder="Enter question text" required>
+            </div>
+            <div class="col-md-6"><input type="text" name="option_a" class="form-control" placeholder="Option A" required></div>
+            <div class="col-md-6"><input type="text" name="option_b" class="form-control" placeholder="Option B" required></div>
+            <div class="col-md-6"><input type="text" name="option_c" class="form-control" placeholder="Option C" required></div>
+            <div class="col-md-6"><input type="text" name="option_d" class="form-control" placeholder="Option D" required></div>
+            <div class="col-md-3">
+                <select name="correct_option" class="form-select" required>
+                    <option value="A">Correct: A</option>
+                    <option value="B">Correct: B</option>
+                    <option value="C">Correct: C</option>
+                    <option value="D">Correct: D</option>
+                </select>
+            </div>
+            <div class="col-md-7">
+                <input type="text" name="explanation" class="form-control" placeholder="Short explanation of the right answer" required>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-portal-primary fw-bold w-100">Add</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Question</th>
+                    <th>Answer</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in questions %}
+                <tr>
+                    <td><span class="badge text-bg-light border">{{ q.module_title }}</span></td>
+                    <td>{{ q.question_text }}</td>
+                    <td><span class="badge text-bg-success">{{ q.correct_option }}</span></td>
+                    <td class="d-flex gap-2">
+                        <a href="{{ url_for('admin_edit_question', question_id=q.id) }}" class="btn btn-sm btn-outline-primary fw-bold">Edit</a>
+                        <form method="post" action="{{ url_for('admin_delete_question', question_id=q.id) }}"
+                              onsubmit="return confirm('Delete this question?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

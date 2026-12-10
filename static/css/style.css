@@ -1,0 +1,662 @@
+/* ==========================================================================
+   Digital Literacy Portal for Elderly Citizens
+   Accessible, warm, high-readability stylesheet
+   ========================================================================== */
+
+:root {
+    --font-scale: 1;
+    --bg-cream: #FAF6F0;
+    --bg-surface: #FFFFFF;
+    --bg-warm-tint: #F4EDE3;
+    --border-warm: #E2D7C7;
+    --text-primary: #1E242B;
+    --text-secondary: #434E5B;
+
+    --soft-blue: #275B87;
+    --soft-blue-bg: #EBF3FA;
+    --muted-green: #2B6B4F;
+    --muted-green-bg: #EAF4EE;
+    --soft-amber: #8C5A14;
+    --soft-amber-bg: #FDF4E3;
+    --soft-rose: #963841;
+    --soft-rose-bg: #FCEDEF;
+    --soft-teal: #21666A;
+    --soft-teal-bg: #E8F4F4;
+
+    --shadow-card: 0 6px 22px rgba(42, 36, 26, 0.07);
+    --shadow-hover: 0 10px 28px rgba(42, 36, 26, 0.12);
+    --radius-card: 18px;
+    --radius-btn: 12px;
+}
+
+html {
+    font-size: calc(18px * var(--font-scale));
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-cream);
+    color: var(--text-primary);
+    line-height: 1.68;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Clear visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #1E5F99 !important;
+    outline-offset: 3px;
+}
+
+/* Skip link for screen readers / keyboard users */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--soft-blue);
+    color: #FFFFFF;
+    padding: 0.75rem 1.25rem;
+    z-index: 2000;
+    border-radius: 0 0 10px 0;
+    font-weight: 700;
+}
+.skip-link:focus {
+    left: 0;
+}
+
+/* Accessibility Utility Toolbar */
+.a11y-toolbar {
+    background-color: #EFE8DC;
+    border-bottom: 1px solid var(--border-warm);
+    padding: 0.55rem 0;
+    font-size: 0.92rem;
+}
+
+.a11y-btn {
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1.5px solid #C8BBA8;
+    background-color: #FFFFFF;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.15s ease;
+}
+
+.a11y-btn:hover,
+.a11y-btn.active {
+    background-color: var(--soft-blue);
+    border-color: var(--soft-blue);
+    color: #FFFFFF;
+}
+
+/* Main Navigation */
+.portal-navbar {
+    background-color: var(--bg-surface);
+    border-bottom: 2px solid var(--border-warm);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    padding: 0.75rem 0;
+}
+
+.brand-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #275B87, #2B6B4F);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+.portal-nav-link {
+    min-height: 46px;
+    padding: 0.55rem 0.95rem !important;
+    border-radius: 10px;
+    font-weight: 600;
+    color: var(--text-primary) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.portal-nav-link:hover,
+.portal-nav-link.active {
+    background-color: var(--soft-blue-bg);
+    color: var(--soft-blue) !important;
+}
+
+/* Generous Buttons */
+.btn-elder {
+    min-height: 52px;
+    padding: 0.7rem 1.4rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    border-radius: var(--radius-btn);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-elder:hover {
+    transform: translateY(-1px);
+}
+
+.btn-portal-primary {
+    background-color: var(--soft-blue);
+    border-color: var(--soft-blue);
+    color: #FFFFFF;
+}
+.btn-portal-primary:hover {
+    background-color: #1F4A70;
+    border-color: #1F4A70;
+    color: #FFFFFF;
+}
+
+.btn-portal-green {
+    background-color: var(--muted-green);
+    border-color: var(--muted-green);
+    color: #FFFFFF;
+}
+.btn-portal-green:hover {
+    background-color: #21543D;
+    border-color: #21543D;
+    color: #FFFFFF;
+}
+
+/* Cards & Surfaces */
+.portal-card {
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-warm);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.portal-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.hero-panel {
+    background: linear-gradient(135deg, #FBF8F3 0%, #EAF2F8 55%, #ECF5F0 100%);
+    border: 1.5px solid var(--border-warm);
+    border-radius: 24px;
+    box-shadow: var(--shadow-card);
+}
+
+/* Module Accent Badges */
+.accent-soft-blue { background-color: var(--soft-blue-bg); color: var(--soft-blue); }
+.accent-muted-green { background-color: var(--muted-green-bg); color: var(--muted-green); }
+.accent-soft-amber { background-color: var(--soft-amber-bg); color: var(--soft-amber); }
+.accent-soft-rose { background-color: var(--soft-rose-bg); color: var(--soft-rose); }
+.accent-soft-teal { background-color: var(--soft-teal-bg); color: var(--soft-teal); }
+
+.module-icon-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    flex-shrink: 0;
+}
+
+/* Lesson Steps */
+.step-card {
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-warm);
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.step-card.step-highlighted {
+    border-color: var(--soft-blue);
+    background-color: #F4F9FD;
+}
+
+.step-number-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--soft-blue);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.tip-box {
+    background-color: var(--soft-amber-bg);
+    border-left: 5px solid var(--soft-amber);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: #4D3309;
+    margin-top: 0.75rem;
+}
+
+.practice-box {
+    background-color: var(--muted-green-bg);
+    border: 2px solid #B5D7C4;
+    border-radius: 18px;
+    padding: 1.4rem;
+}
+
+/* Interactive Quiz Option Cards */
+.quiz-option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.95rem 1.15rem;
+    border: 2px solid var(--border-warm);
+    border-radius: 14px;
+    background-color: #FFFFFF;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.quiz-option-label:hover {
+    border-color: var(--soft-blue);
+    background-color: var(--soft-blue-bg);
+}
+
+.quiz-option-input {
+    width: 22px;
+    height: 22px;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+    accent-color: var(--soft-blue);
+}
+
+.quiz-option-label.option-correct {
+    border-color: var(--muted-green);
+    background-color: var(--muted-green-bg);
+}
+
+.quiz-option-label.option-wrong {
+    border-color: var(--soft-rose);
+    background-color: var(--soft-rose-bg);
+}
+
+/* Simulation Banner */
+.sim-warning-banner {
+    background-color: #FFF3CD;
+    border: 2px solid #E5B94B;
+    color: #5C4100;
+    border-radius: 14px;
+    font-weight: 700;
+}
+
+.sim-phone-bubble {
+    background-color: #F8F9FA;
+    border: 2px solid #D5DCE4;
+    border-radius: 16px;
+    padding: 1.25rem;
+}
+
+/* Progress Bars */
+.portal-progress {
+    height: 18px;
+    border-radius: 999px;
+    background-color: #E7DFD3;
+}
+.portal-progress .progress-bar {
+    border-radius: 999px;
+    background-color: var(--muted-green);
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+
+/* Large readable form inputs */
+.form-control-elder,
+.form-select-elder {
+    min-height: 52px;
+    font-size: 1.02rem;
+    border: 2px solid #C8BBA8;
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
+}
+
+.form-control-elder:focus,
+.form-select-elder:focus {
+    border-color: var(--soft-blue);
+    box-shadow: 0 0 0 0.22rem rgba(39, 91, 135, 0.18);
+}
+
+/* Footer */
+.portal-footer {
+    background-color: #EAE2D5;
+    border-top: 2px solid var(--border-warm);
+    color: var(--text-primary);
+    padding: 2rem 0;
+}
+
+/* Read-aloud status pill */
+.speech-status-banner {
+    background-color: var(--soft-blue);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    display: none;
+}
+.speech-status-banner.visible {
+    display: flex;
+}
+
+/* AI Screen Reader & Doubt Assistant */
+.ai-fab-btn {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 1040;
+    min-height: 58px;
+    padding: 0.75rem 1.35rem;
+    border-radius: 999px;
+    border: 2px solid #FFFFFF;
+    background: linear-gradient(135deg, #275B87, #2B6B4F);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.ai-fab-btn:hover {
+    transform: translateY(-2px);
+}
+
+.ai-drawer {
+    width: min(460px, 95vw) !important;
+    background-color: var(--bg-cream);
+}
+
+.ai-chat-box {
+    background-color: #FFFFFF;
+    min-height: 220px;
+    max-height: 360px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ai-msg {
+    padding: 0.8rem 1rem;
+    border-radius: 14px;
+    font-size: 0.96rem;
+    line-height: 1.55;
+}
+
+.ai-msg-user {
+    align-self: flex-end;
+    background-color: var(--soft-blue-bg);
+    border: 1px solid #C6DCEF;
+    max-width: 88%;
+    font-weight: 600;
+}
+
+.ai-msg-bot {
+    align-self: flex-start;
+    background-color: #F4EFE6;
+    border: 1px solid var(--border-warm);
+    max-width: 96%;
+}
+
+/* Tap-to-Read Screen Reader Mode */
+body.tap-to-read-on main h1,
+body.tap-to-read-on main h2,
+body.tap-to-read-on main h3,
+body.tap-to-read-on main p,
+body.tap-to-read-on main .step-card,
+body.tap-to-read-on main .practice-box,
+body.tap-to-read-on main .quiz-question-card,
+body.tap-to-read-on main .sim-phone-bubble {
+    cursor: pointer;
+    transition: outline 0.15s ease, background-color 0.15s ease;
+}
+
+body.tap-to-read-on main h1:hover,
+body.tap-to-read-on main h2:hover,
+body.tap-to-read-on main h3:hover,
+body.tap-to-read-on main p:hover,
+body.tap-to-read-on main .step-card:hover {
+    outline: 2px dashed var(--soft-blue);
+    outline-offset: 4px;
+}
+
+.tap-reading-now {
+    outline: 3px solid var(--muted-green) !important;
+    outline-offset: 4px;
+    background-color: #EAF4EE !important;
+}
+
+/* ==========================================================================
+   High Contrast Accessibility Mode
+   ========================================================================== */
+body.high-contrast {
+    --bg-cream: #0B0E14;
+    --bg-surface: #151A22;
+    --bg-warm-tint: #1E2430;
+    --border-warm: #FFD54F;
+    --text-primary: #FFFFFF;
+    --text-secondary: #E6EAF0;
+    background-color: #0B0E14 !important;
+    color: #FFFFFF !important;
+}
+
+body.high-contrast .a11y-toolbar,
+body.high-contrast .portal-navbar,
+body.high-contrast .portal-footer {
+    background-color: #151A22 !important;
+    color: #FFFFFF !important;
+    border-color: #FFD54F !important;
+}
+
+body.high-contrast .portal-card,
+body.high-contrast .hero-panel,
+body.high-contrast .step-card,
+body.high-contrast .quiz-option-label,
+body.high-contrast .sim-phone-bubble,
+body.high-contrast .practice-box {
+    background: #151A22 !important;
+    color: #FFFFFF !important;
+    border-color: #FFD54F !important;
+}
+
+body.high-contrast .tip-box,
+body.high-contrast .sim-warning-banner {
+    background-color: #241F0C !important;
+    color: #FFE082 !important;
+    border-color: #FFD54F !important;
+}
+
+body.high-contrast .text-muted,
+body.high-contrast .text-secondary {
+    color: #E0E6ED !important;
+}
+
+body.high-contrast .a11y-btn,
+body.high-contrast .portal-nav-link {
+    background-color: #1E2430 !important;
+    color: #FFFFFF !important;
+    border-color: #FFD54F !important;
+}
+
+body.high-contrast .a11y-btn.active,
+body.high-contrast .btn-portal-primary,
+body.high-contrast .btn-portal-green {
+    background-color: #FFD54F !important;
+    color: #000000 !important;
+    border-color: #FFD54F !important;
+}
+
+body.high-contrast .form-control,
+body.high-contrast .form-select {
+    background-color: #0B0E14 !important;
+    color: #FFFFFF !important;
+    border-color: #FFD54F !important;
+}
+
+body.high-contrast .table {
+    color: #FFFFFF !important;
+    --bs-table-bg: #151A22;
+    --bs-table-color: #FFFFFF;
+}
+
+body.high-contrast .ai-drawer,
+body.high-contrast .ai-chat-box,
+body.high-contrast .ai-msg-bot,
+body.high-contrast .ai-msg-user {
+    background-color: #151A22 !important;
+    color: #FFFFFF !important;
+    border-color: #FFD54F !important;
+}
+
+body.high-contrast .ai-fab-btn {
+    background: #FFD54F !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+}
+
+/* Waylo Interactive Sandbox & Red Dot Overlay */
+.waylo-sandbox-stage {
+    min-height: 430px;
+    background: radial-gradient(circle at 25% 20%, #60a5fa 0%, #2563eb 50%, #1e3a8a 100%);
+    user-select: none;
+}
+
+.waylo-app-win {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 18px;
+    bottom: 58px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    z-index: 15;
+}
+
+.waylo-flyout {
+    position: absolute;
+    z-index: 25;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.waylo-taskbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    z-index: 25;
+}
+
+.waylo-tb-btn {
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    min-width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.waylo-tb-btn:hover {
+    background: rgba(39, 91, 135, 0.15);
+}
+
+.waylo-dot-wrap {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 40;
+    transition: left 0.25s ease, top 0.25s ease;
+}
+
+.waylo-dot-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(232, 52, 26, 0.45);
+    animation: waylo-pulse 1.25s ease-in-out infinite;
+}
+
+.waylo-dot-core {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #E8341A;
+    color: #FFFFFF;
+    border: 2.5px solid #FFFFFF;
+    font-weight: 800;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(232, 52, 26, 0.65);
+}
+
+.waylo-dot-pill {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111111;
+    color: #FFFFFF;
+    border: 2px solid #FFD54F;
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.waylo-done-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes waylo-pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; }
+    50% { transform: translate(-50%, -50%) scale(1.65); opacity: 0.1; }
+}

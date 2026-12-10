@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.nav_home }}{% endblock %}
+
+{% block content %}
+<div id="readableContent">
+    <!-- Hero Section -->
+    <section class="hero-panel p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge rounded-pill px-3 py-2 mb-3 fs-6" style="background-color: #2B6B4F; color: #FFFFFF;">
+                    <i class="bi bi-heart-fill me-1"></i> {{ ui.site_name }} • {{ ui.site_tagline }}
+                </span>
+                <h1 class="display-5 fw-bold mb-3">{{ ui.hero_welcome }}</h1>
+                <p class="lead mb-4">{{ ui.hero_subtitle }}</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-elder btn-portal-primary">
+                        <i class="bi bi-play-circle-fill"></i> {{ ui.start_learning }}
+                    </a>
+                    <a href="{{ url_for('waylo_guide') }}" class="btn btn-elder btn-danger fw-bold">
+                        <i class="bi bi-record-circle-fill"></i> {{ ui.try_waylo }}
+                    </a>
+                    <a href="{{ url_for('scam_simulator') }}" class="btn btn-elder btn-portal-green">
+                        <i class="bi bi-shield-check"></i> {{ ui.try_scam_sim }}
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <img src="{{ url_for('static', filename='images/hero-learning.svg') }}"
+                     alt="Friendly smartphone learning illustration"
+                     class="img-fluid rounded-4" style="max-height: 320px;">
+            </div>
+        </div>
+    </section>
+
+    <!-- Ask How to Do Anything (Waylo Quick Search + Voice + Windows Bridge) -->
+    <section class="portal-card p-4 mb-5 border-danger-subtle">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h2 class="h4 fw-bold mb-0"><i class="bi bi-record-circle-fill text-danger me-2"></i>Ask How to Do Anything</h2>
+            <a href="{{ url_for('static', filename='Waylo-Windows.exe') }}" download="Waylo-Windows.exe" class="btn btn-sm btn-outline-danger fw-bold">
+                <i class="bi bi-download"></i> Windows Red-Dot (.exe)
+            </a>
+        </div>
+        <form id="homeAskForm" class="row g-2 align-items-center">
+            <div class="col-md-7">
+                <div class="input-group input-group-lg">
+                    <input type="text" id="homeAskInput" class="form-control form-control-elder"
+                           placeholder="Ask anything… e.g. How do I turn on Dark Mode or open WhatsApp?">
+                    <button type="button" id="homeAskMicBtn" class="btn btn-outline-dark fw-bold px-3" title="Speak your task">
+                        <i class="bi bi-mic-fill"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-5 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-elder btn-portal-primary flex-fill">
+                    <i class="bi bi-record-circle"></i> Practice Here
+                </button>
+                <button type="button" id="homeGuideWinBtn" class="btn btn-elder btn-danger fw-bold flex-fill">
+                    <i class="bi bi-window-desktop"></i> {{ ui.waylo_windows_btn }}
+                </button>
+            </div>
+        </form>
+        <div id="homeAskFeedback" class="small fw-semibold text-success mt-2 d-none"></div>
+    </section>
+
+    <!-- Accessibility Shortcuts Banner -->
+    <section class="portal-card p-4 mb-5">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-5">
+                <h2 class="h4 fw-bold mb-1"><i class="bi bi-eye-fill me-2 text-primary"></i>{{ ui.accessibility_shortcuts_heading }}</h2>
+                <p class="mb-0 text-secondary">{{ ui.accessibility_shortcuts_desc }}</p>
+            </div>
+            <div class="col-lg-7 d-flex flex-wrap gap-2 justify-content-lg-end">
+                <button type="button" class="btn btn-elder btn-outline-dark" data-a11y-size="increase">
+                    <i class="bi bi-zoom-in"></i> {{ ui.a11y_text_larger }}
+                </button>
+                <button type="button" class="btn btn-elder btn-outline-dark" data-a11y-size="reset">
+                    <i class="bi bi-arrow-counterclockwise"></i> {{ ui.a11y_text_reset }}
+                </button>
+                <button type="button" class="btn btn-elder btn-outline-dark" data-a11y-contrast>
+                    <i class="bi bi-circle-half"></i> {{ ui.a11y_high_contrast }}
+                </button>
+                <button type="button" class="btn btn-elder btn-portal-primary" data-a11y-read>
+                    <i class="bi bi-volume-up-fill"></i> {{ ui.a11y_read_aloud }}
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Purpose of the Platform -->
+    <section class="portal-card p-4 p-md-5 mb-5" style="background-color: #FFFDF9;">
+        <div class="row align-items-center g-4">
+            <div class="col-md-8">
+                <h2 class="h3 fw-bold mb-3"><i class="bi bi-info-circle-fill me-2 text-success"></i>{{ ui.purpose_heading }}</h2>
+                <p class="fs-5 mb-0">{{ ui.purpose_text }}</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                {% if not current_user %}
+                <a href="{{ url_for('register') }}" class="btn btn-elder btn-outline-primary w-100">
+                    <i class="bi bi-person-plus-fill"></i> {{ ui.nav_register }}
+                </a>
+                {% else %}
+                <a href="{{ url_for('progress_page') }}" class="btn btn-elder btn-outline-success w-100">
+                    <i class="bi bi-award-fill"></i> {{ ui.nav_progress }}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Available Learning Categories -->
+    <section class="mb-4">
+        <div class="mb-4">
+            <h2 class="h2 fw-bold mb-2">{{ ui.categories_heading }}</h2>
+            <p class="text-secondary fs-5">{{ ui.categories_subheading }}</p>
+        </div>
+
+        <div class="row g-4">
+            {% for mod in modules %}
+            <div class="col-md-6 col-lg-4">
+                <div class="portal-card portal-card-hover h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="module-icon-badge accent-{{ mod.accent_color }}">
+                            <i class="bi {{ mod.icon }}"></i>
+                        </div>
+                        <div>
+                            <span class="badge rounded-pill text-bg-light border fw-semibold mb-1">
+                                {{ mod.lesson_count }} {{ ui.lessons_count }}
+                            </span>
+                            <h3 class="h4 fw-bold mb-0">{{ loc(mod, 'title') }}</h3>
+                        </div>
+                    </div>
+                    <p class="text-secondary mb-4 flex-grow-1">{{ loc(mod, 'description') }}</p>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('module_detail', module_id=mod.id) }}" class="btn btn-elder btn-portal-primary">
+                            <i class="bi bi-book-half"></i> {{ ui.explore_module }}
+                        </a>
+                        <a href="{{ url_for('view_quiz', module_id=mod.id) }}" class="btn btn-elder btn-outline-secondary">
+                            <i class="bi bi-patch-question"></i> {{ ui.take_quiz }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const form = document.getElementById("homeAskForm");
+    const input = document.getElementById("homeAskInput");
+    const micBtn = document.getElementById("homeAskMicBtn");
+    const winBtn = document.getElementById("homeGuideWinBtn");
+    const fb = document.getElementById("homeAskFeedback");
+    const lang = "{{ lang }}";
+
+    form?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = (input.value || "").trim();
+        if (!q) return;
+        window.location.href = `/waylo?q=${encodeURIComponent(q)}`;
+    });
+
+    micBtn?.addEventListener("click", () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) return alert("Voice input works in Edge or Chrome.");
+        const rec = new SpeechRec();
+        rec.lang = lang === "kn" ? "kn-IN" : lang === "hi" ? "hi-IN" : lang === "ta" ? "ta-IN" : "en-IN";
+        rec.onresult = (ev) => {
+            input.value = Array.from(ev.results).map((r) => r[0].transcript).join("");
+        };
+        rec.onend = () => {
+            if ((input.value || "").trim().length > 2) {
+                window.location.href = `/waylo?q=${encodeURIComponent(input.value.trim())}`;
+            }
+        };
+        rec.start();
+    });
+
+    winBtn?.addEventListener("click", async () => {
+        const q = (input.value || "").trim() || "Turn on Dark Mode in Windows Settings";
+        try {
+            const pRes = await fetch("/api/waylo-plan", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ query: q, lang })
+            });
+            const pData = await pRes.json();
+            const speed = Number(localStorage.getItem("dlp_voice_speed") || "0.8");
+            const wRes = await fetch("http://localhost:8765/start", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    task: pData.plan.task,
+                    language: lang,
+                    voiceSpeed: speed,
+                    steps: pData.plan.steps
+                })
+            });
+            if (!wRes.ok) throw new Error("offline");
+            fb.textContent = `✓ Red dot launched on Windows for "${pData.plan.task}"`;
+            fb.classList.remove("d-none");
+        } catch {
+            window.location.href = `/waylo?q=${encodeURIComponent(q)}`;
+        }
+    });
+})();
+</script>
+{% endblock %}

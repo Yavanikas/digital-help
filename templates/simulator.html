@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.sim_heading }}{% endblock %}
+
+{% block content %}
+<div id="readableContent" data-page-type="simulator">
+    <!-- Clear Simulation Disclaimer Banner -->
+    <div class="sim-warning-banner p-3 p-md-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ ui.sim_badge }}
+        </div>
+        <div class="fs-6">
+            Score: <span id="simScoreDisplay" class="badge text-bg-dark fs-6">0 / 0</span>
+        </div>
+    </div>
+
+    <div class="portal-card p-4 p-md-5 mb-4">
+        <h1 class="h2 fw-bold mb-2"><i class="bi bi-shield-exclamation me-2 text-danger"></i>{{ ui.sim_heading }}</h1>
+        <p class="fs-5 text-secondary mb-3">{{ ui.sim_intro }}</p>
+        <div class="alert alert-danger border-2 fw-bold mb-0">
+            <i class="bi bi-lock-fill me-2"></i>{{ ui.sim_golden_rule }}
+        </div>
+    </div>
+
+    <!-- Message & Call Scenarios -->
+    <div class="row g-4 mb-5">
+        {% for sc in scenarios %}
+        <div class="col-lg-6">
+            <div class="portal-card h-100 p-4 d-flex flex-column sim-scenario-card"
+                 data-scenario-id="{{ sc.id }}"
+                 data-warning-label="{{ ui.sim_warning_signs }}:"
+                 data-why-label="{{ ui.sim_explanation }}">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <span class="badge text-bg-secondary px-3 py-2">
+                        <i class="bi bi-chat-square-text me-1"></i> {{ sc.channel }}
+                    </span>
+                    <span class="badge text-bg-warning text-dark px-3 py-2">
+                        SIMULATION #{{ loop.index }}
+                    </span>
+                </div>
+
+                <div class="sim-phone-bubble mb-3 flex-grow-1">
+                    <div class="small fw-bold text-secondary mb-2">
+                        <i class="bi bi-person-badge me-1"></i>From: {{ sc.sender_label }}
+                    </div>
+                    <p class="fs-5 mb-0 fw-semibold">{{ loc(sc, 'message_text') }}</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-elder btn-outline-success flex-fill sim-choice-btn" data-guess="safe">
+                        <i class="bi bi-check-circle-fill"></i> {{ ui.sim_is_safe }}
+                    </button>
+                    <button type="button" class="btn btn-elder btn-outline-danger flex-fill sim-choice-btn" data-guess="scam">
+                        <i class="bi bi-shield-x"></i> {{ ui.sim_is_scam }}
+                    </button>
+                </div>
+
+                <div class="sim-result-box d-none" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Safe Digital Payment (UPI) Educational Simulation -->
+    <section class="portal-card p-4 p-md-5 mb-4" style="background-color: #F7FBF9;">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 class="h3 fw-bold mb-0"><i class="bi bi-phone-vibrate me-2 text-success"></i>{{ ui.sim_payment_title }}</h2>
+            <span class="badge text-bg-warning text-dark px-3 py-2">{{ ui.sim_badge }}</span>
+        </div>
+        <p class="fs-5 text-secondary mb-4">{{ ui.sim_payment_desc }}</p>
+
+        <div class="row g-4">
+            <!-- Practice Screen A: Genuine Shop Payment -->
+            <div class="col-md-6">
+                <div class="p-4 rounded-4 border bg-white h-100">
+                    <span class="badge text-bg-light border mb-2">Practice Screen A</span>
+                    <h3 class="h5 fw-bold mb-2">Paying at Local Pharmacy</h3>
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div><strong>Paying To:</strong> Sri Lakshmi Medical Store</div>
+                        <div><strong>Amount:</strong> ₹240</div>
+                        <div><strong>Action:</strong> You scanned the counter QR code yourself.</div>
+                    </div>
+                    <p class="fw-semibold">Is this a safe situation to check and enter your PIN privately?</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-elder btn-outline-success upi-sim-action"
+                                data-target="upiOutcomeA" data-outcome="good"
+                                data-msg="Yes! You scanned the shop's QR code yourself, verified the shop name 'Sri Lakshmi Medical Store', and checked ₹240 before entering your PIN privately.">
+                            Safe to Pay ₹240
+                        </button>
+                        <button type="button" class="btn btn-elder btn-outline-danger upi-sim-action"
+                                data-target="upiOutcomeA" data-outcome="bad"
+                                data-msg="Actually, this example is safe because YOU initiated the payment at a known shop and verified both name and ₹240.">
+                            Reject
+                        </button>
+                    </div>
+                    <div id="upiOutcomeA" class="alert mt-3 mb-0 d-none"></div>
+                </div>
+            </div>
+
+            <!-- Practice Screen B: Fake Refund Request -->
+            <div class="col-md-6">
+                <div class="p-4 rounded-4 border bg-white h-100">
+                    <span class="badge text-bg-light border mb-2">Practice Screen B</span>
+                    <h3 class="h5 fw-bold mb-2">Stranger Promising a Refund</h3>
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div><strong>Caller says:</strong> "Sir, I am sending ₹1,500 refund!"</div>
+                        <div><strong>Screen shows:</strong> "APPROVE TO PAY ₹1,500 — Enter UPI PIN"</div>
+                    </div>
+                    <p class="fw-semibold">What should you tap?</p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-elder btn-outline-danger upi-sim-action"
+                                data-target="upiOutcomeB" data-outcome="bad"
+                                data-msg="Never enter your UPI PIN to RECEIVE money! Entering your PIN here would send ₹1,500 OUT of your account.">
+                            Enter PIN to Receive
+                        </button>
+                        <button type="button" class="btn btn-elder btn-outline-success upi-sim-action"
+                                data-target="upiOutcomeB" data-outcome="good"
+                                data-msg="Correct! Tap Decline and hang up. Receiving money NEVER requires a UPI PIN or scanning a QR code.">
+                            Tap Decline Immediately
+                        </button>
+                    </div>
+                    <div id="upiOutcomeB" class="alert mt-3 mb-0 d-none"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

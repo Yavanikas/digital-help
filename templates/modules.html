@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}
+{% if selected_module %}{{ loc(selected_module.row, 'title') }}{% else %}{{ ui.nav_modules }}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div id="readableContent"
+     {% if selected_module %}data-module-id="{{ selected_module.row.id }}"{% endif %}
+     data-page-type="modules">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            {% if selected_module %}
+            <a href="{{ url_for('modules_list') }}" class="btn btn-outline-secondary fw-bold mb-2">
+                <i class="bi bi-arrow-left"></i> {{ ui.nav_modules }}
+            </a>
+            <h1 class="h2 fw-bold mb-1">{{ loc(selected_module.row, 'title') }}</h1>
+            <p class="text-secondary fs-5 mb-0">{{ loc(selected_module.row, 'description') }}</p>
+            {% else %}
+            <h1 class="h2 fw-bold mb-1">{{ ui.nav_modules }}</h1>
+            <p class="text-secondary fs-5 mb-0">{{ ui.categories_subheading }}</p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-elder btn-outline-primary">
+            <i class="bi bi-grid"></i> {{ ui.back_to_dashboard }}
+        </a>
+    </div>
+
+    {% for item in module_cards %}
+    {% set mod = item.row %}
+    {% set lessons = lessons_by_module.get(mod.id, []) %}
+    <section class="portal-card p-4 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3">
+                <div class="module-icon-badge accent-{{ mod.accent_color }}">
+                    <i class="bi {{ mod.icon }}"></i>
+                </div>
+                <div>
+                    <h2 class="h3 fw-bold mb-1">{{ loc(mod, 'title') }}</h2>
+                    <p class="text-secondary mb-0">{{ loc(mod, 'description') }}</p>
+                </div>
+            </div>
+            <a href="{{ url_for('view_quiz', module_id=mod.id) }}" class="btn btn-elder btn-portal-green">
+                <i class="bi bi-patch-question-fill"></i> {{ ui.take_quiz }}
+            </a>
+        </div>
+
+        {% if lessons %}
+        <div class="row g-3">
+            {% for lesson in lessons %}
+            {% set done = lesson.id in completed_lesson_ids %}
+            <div class="col-md-6">
+                <div class="p-3 rounded-4 border h-100 d-flex flex-column justify-content-between {% if done %}bg-success bg-opacity-10 border-success{% else %}bg-light{% endif %}">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                            <span class="badge text-bg-primary rounded-pill px-3 py-2">
+                                #{{ loop.index }} • {{ lesson.estimated_minutes }} {{ ui.minutes }}
+                            </span>
+                            {% if done %}
+                            <span class="badge text-bg-success rounded-pill px-3 py-2">
+                                <i class="bi bi-check-circle-fill me-1"></i>{{ ui.lesson_completed_badge }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <h3 class="h5 fw-bold mb-2">{{ loc(lesson, 'title') }}</h3>
+                        <p class="text-secondary small mb-3">{{ loc(lesson, 'introduction')[:135] }}...</p>
+                    </div>
+                    <a href="{{ url_for('view_lesson', lesson_id=lesson.id) }}" class="btn btn-elder btn-portal-primary w-100">
+                        <i class="bi bi-book-open"></i> {{ ui.start_learning }}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-secondary mb-0">No lessons have been added to this module yet.</p>
+        {% endif %}
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

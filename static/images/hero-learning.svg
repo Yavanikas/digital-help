@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 340" role="img" aria-label="Friendly illustration of learning smartphone and tablet safely">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EBF3FA"/>
+      <stop offset="100%" stop-color="#EAF4EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="440" height="320" rx="28" fill="url(#bgGrad)" stroke="#D9CEBD" stroke-width="2"/>
+  <!-- Soft decorative circles -->
+  <circle cx="85" cy="80" r="42" fill="#FDF4E3"/>
+  <circle cx="380" cy="255" r="52" fill="#E1EFE7"/>
+  <!-- Smartphone frame -->
+  <rect x="145" y="42" width="170" height="256" rx="26" fill="#22303F"/>
+  <rect x="157" y="60" width="146" height="214" rx="16" fill="#FFFFFF"/>
+  <!-- Top speaker -->
+  <rect x="208" y="49" width="44" height="5" rx="2.5" fill="#7D8C9C"/>
+  <!-- App tiles inside phone -->
+  <rect x="172" y="80" width="52" height="52" rx="12" fill="#EAF4EE" stroke="#2B6B4F" stroke-width="2"/>
+  <path d="M190 96 C190 94 194 94 196 97 L198 101 C195 103 197 107 201 111 C205 115 209 117 211 114 L215 116 C218 118 218 122 215 123 C208 125 190 112 190 96 Z" fill="#2B6B4F"/>
+  <rect x="236" y="80" width="52" height="52" rx="12" fill="#EBF3FA" stroke="#275B87" stroke-width="2"/>
+  <circle cx="262" cy="106" r="14" fill="none" stroke="#275B87" stroke-width="3"/>
+  <ellipse cx="262" cy="106" rx="6" ry="14" fill="none" stroke="#275B87" stroke-width="2"/>
+  <line x1="248" y1="106" x2="276" y2="106" stroke="#275B87" stroke-width="2"/>
+  <!-- Shield card -->
+  <rect x="172" y="148" width="116" height="62" rx="12" fill="#FDF4E3" stroke="#C58A2A" stroke-width="2"/>
+  <path d="M230 160 L246 166 V178 C246 188 238 195 230 198 C222 195 214 188 214 178 V166 Z" fill="#2B6B4F"/>
+  <path d="M224 179 L228 183 L237 174" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Friendly large button at bottom of phone -->
+  <rect x="172" y="224" width="116" height="32" rx="10" fill="#275B87"/>
+  <rect x="195" y="237" width="70" height="6" rx="3" fill="#FFFFFF"/>
+  <!-- Floating speech/audio badge -->
+  <rect x="52" y="150" width="78" height="58" rx="14" fill="#FFFFFF" stroke="#275B87" stroke-width="2"/>
+  <text x="91" y="186" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#275B87">A+</text>
+  <!-- Floating checkmark badge -->
+  <circle cx="362" cy="112" r="32" fill="#2B6B4F"/>
+  <path d="M348 112 L357 121 L376 102" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

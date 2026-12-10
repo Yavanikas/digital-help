@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.progress_heading }}{% endblock %}
+
+{% block content %}
+<div id="readableContent">
+    <div class="hero-panel p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <h1 class="h2 fw-bold mb-2"><i class="bi bi-award-fill me-2 text-success"></i>{{ ui.progress_heading }}</h1>
+                <p class="fs-5 text-secondary mb-3">{{ current_user.full_name }} (@{{ current_user.username }})</p>
+                <div class="d-flex justify-content-between fw-bold mb-2">
+                    <span>{{ ui.overall_progress }}</span>
+                    <span>{{ completed_count }} / {{ total_lessons }} {{ ui.lessons_count }} ({{ overall_pct }}%)</span>
+                </div>
+                <div class="progress portal-progress">
+                    <div class="progress-bar" role="progressbar" style="width: {{ overall_pct }}%;"
+                         aria-valuenow="{{ overall_pct }}" aria-valuemin="0" aria-valuemax="100">
+                        {{ overall_pct }}%
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="portal-card p-3">
+                            <div class="display-6 fw-bold text-success">{{ completed_count }}</div>
+                            <small class="fw-bold text-secondary">{{ ui.lessons_done }}</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="portal-card p-3">
+                            <div class="display-6 fw-bold text-primary">{{ quiz_attempts|length }}</div>
+                            <small class="fw-bold text-secondary">{{ ui.quizzes_taken }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Completed vs Remaining Modules -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="portal-card p-4 h-100">
+                <h2 class="h4 fw-bold text-success mb-3"><i class="bi bi-check-circle-fill me-2"></i>{{ ui.completed_modules }} ({{ completed_modules|length }})</h2>
+                {% if completed_modules %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in completed_modules %}
+                    <div class="p-3 rounded-4 border border-success bg-success bg-opacity-10 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">{{ loc(item.row, 'title') }}</div>
+                            <small class="text-secondary">{{ item.completed_lessons }} / {{ item.total_lessons }} {{ ui.lessons_count }}</small>
+                        </div>
+                        <a href="{{ url_for('module_detail', module_id=item.row.id) }}" class="btn btn-sm btn-outline-success fw-bold">Review</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-secondary mb-0">Complete all lessons in any module to see it here!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="portal-card p-4 h-100">
+                <h2 class="h4 fw-bold text-primary mb-3"><i class="bi bi-hourglass-split me-2"></i>{{ ui.remaining_modules }} ({{ remaining_modules|length }})</h2>
+                {% if remaining_modules %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in remaining_modules %}
+                    <div class="p-3 rounded-4 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="fw-bold">{{ loc(item.row, 'title') }}</div>
+                            <a href="{{ url_for('module_detail', module_id=item.row.id) }}" class="btn btn-sm btn-portal-primary fw-bold">Continue</a>
+                        </div>
+                        <div class="progress portal-progress">
+                            <div class="progress-bar" style="width: {{ item.progress_pct }}%;">{{ item.completed_lessons }}/{{ item.total_lessons }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-success fw-bold mb-0">Congratulations! You have completed all modules!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Completed Lessons & Quiz History -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="portal-card p-4 h-100">
+                <h2 class="h4 fw-bold mb-3"><i class="bi bi-journal-check me-2 text-success"></i>{{ ui.lessons_done }}</h2>
+                {% if completed_lessons %}
+                <ul class="list-group list-group-flush">
+                    {% for cl in completed_lessons %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div>
+                            <a href="{{ url_for('view_lesson', lesson_id=cl.id) }}" class="fw-bold text-decoration-none">{{ loc(cl, 'title') }}</a>
+                            <div class="small text-secondary">{{ loc(cl, 'module_title') }}</div>
+                        </div>
+                        <span class="badge text-bg-success rounded-pill px-3 py-2">{{ ui.lesson_completed_badge }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary mb-0">You have not marked any lessons completed yet. Open any lesson and click "{{ ui.mark_completed }}".</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="portal-card p-4 h-100">
+                <h2 class="h4 fw-bold mb-3"><i class="bi bi-trophy-fill me-2 text-warning"></i>{{ ui.recent_quiz_scores }}</h2>
+                {% if quiz_attempts %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for qa in quiz_attempts %}
+                            <tr>
+                                <td class="fw-semibold">{{ loc(qa, 'module_title') }}</td>
+                                <td><span class="badge text-bg-primary">{{ qa.score }}/{{ qa.total_questions }} ({{ qa.percentage }}%)</span></td>
+                                <td class="small text-secondary">{{ qa.attempted_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-secondary mb-0">No quizzes completed yet. Try any module quiz from the Learning Dashboard!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

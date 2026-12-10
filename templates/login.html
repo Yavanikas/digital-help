@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.login_heading }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-8 col-lg-6">
+        <div class="portal-card p-4 p-md-5" id="readableContent">
+            <div class="text-center mb-4">
+                <span class="module-icon-badge accent-soft-blue mx-auto mb-3"><i class="bi bi-person-circle"></i></span>
+                <h1 class="h2 fw-bold">{{ ui.login_heading }}</h1>
+                <p class="text-secondary mb-0">Sign in to save your completed lessons and quiz scores.</p>
+            </div>
+
+            <form method="post" action="{{ url_for('login') }}" novalidate>
+                <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+                <div class="mb-3">
+                    <label for="identifier" class="form-label fw-bold">{{ ui.username_or_email }}</label>
+                    <input type="text" class="form-control form-control-elder" id="identifier" name="identifier"
+                           value="{{ identifier or '' }}" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-bold">{{ ui.password_label }}</label>
+                    <input type="password" class="form-control form-control-elder" id="password" name="password" required>
+                </div>
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-elder btn-portal-primary">
+                        <i class="bi bi-box-arrow-in-right"></i> {{ ui.nav_login }}
+                    </button>
+                </div>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center mb-0">
+                New here?
+                <a href="{{ url_for('register') }}" class="fw-bold">{{ ui.nav_register }}</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

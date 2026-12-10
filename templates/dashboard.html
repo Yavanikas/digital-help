@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.nav_dashboard }}{% endblock %}
+
+{% block content %}
+<div id="readableContent">
+    <!-- Dashboard Header -->
+    <div class="hero-panel p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <h1 class="h2 fw-bold mb-2">
+                    {% if current_user %}
+                        {{ current_user.full_name }} — {{ ui.nav_dashboard }}
+                    {% else %}
+                        {{ ui.nav_dashboard }}
+                    {% endif %}
+                </h1>
+                <p class="fs-5 text-secondary mb-3">{{ ui.categories_subheading }}</p>
+
+                {% if current_user %}
+                <div class="mb-2 d-flex justify-content-between fw-bold">
+                    <span>{{ ui.overall_progress }}</span>
+                    <span>{{ completed_lessons }} / {{ total_lessons }} {{ ui.lessons_count }} ({{ overall_pct }}%)</span>
+                </div>
+                <div class="progress portal-progress">
+                    <div class="progress-bar" role="progressbar" style="width: {{ overall_pct }}%;"
+                         aria-valuenow="{{ overall_pct }}" aria-valuemin="0" aria-valuemax="100">
+                        {{ overall_pct }}%
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-light border-2 mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span><i class="bi bi-info-circle-fill text-primary me-2"></i>{{ ui.login_to_save }}</span>
+                    <a href="{{ url_for('login') }}" class="btn btn-sm btn-portal-primary fw-bold px-3 py-2">{{ ui.nav_login }}</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                {% if next_lesson %}
+                <div class="portal-card p-3">
+                    <small class="text-uppercase fw-bold text-primary d-block mb-1">Recommended Next Lesson</small>
+                    <h2 class="h5 fw-bold mb-2">{{ loc(next_lesson, 'title') }}</h2>
+                    <a href="{{ url_for('view_lesson', lesson_id=next_lesson.id) }}" class="btn btn-elder btn-portal-green w-100">
+                        <i class="bi bi-play-fill"></i> {{ ui.start_learning }}
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Learning Modules Grid -->
+    <div class="row g-4 mb-5">
+        {% for item in module_cards %}
+        {% set mod = item.row %}
+        <div class="col-md-6 col-lg-4">
+            <div class="portal-card portal-card-hover h-100 p-4 d-flex flex-column">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="module-icon-badge accent-{{ mod.accent_color }}">
+                        <i class="bi {{ mod.icon }}"></i>
+                    </div>
+                    <div>
+                        <h2 class="h4 fw-bold mb-1">{{ loc(mod, 'title') }}</h2>
+                        <small class="text-secondary fw-semibold">
+                            {{ item.total_lessons }} {{ ui.lessons_count }}
+                            {% if current_user %} • {{ item.completed_lessons }} {{ ui.lesson_completed_badge }}{% endif %}
+                        </small>
+                    </div>
+                </div>
+
+                <p class="text-secondary mb-3 flex-grow-1">{{ loc(mod, 'description') }}</p>
+
+                {% if current_user %}
+                <div class="mb-3">
+                    <div class="progress portal-progress">
+                        <div class="progress-bar" role="progressbar" style="width: {{ item.progress_pct }}%;"
+                             aria-valuenow="{{ item.progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ item.progress_pct }}%
+                        </div>
+                    </div>
+                    {% if item.best_quiz_pct is not none %}
+                    <small class="text-success fw-bold d-block mt-1">
+                        <i class="bi bi-trophy-fill me-1"></i>Best Quiz: {{ item.best_quiz_pct }}%
+                    </small>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('module_detail', module_id=mod.id) }}" class="btn btn-elder btn-portal-primary">
+                        <i class="bi bi-book-half"></i> {{ ui.explore_module }}
+                    </a>
+                    <a href="{{ url_for('view_quiz', module_id=mod.id) }}" class="btn btn-elder btn-outline-secondary">
+                        <i class="bi bi-patch-question"></i> {{ ui.take_quiz }} ({{ item.total_questions }})
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Scam Simulator Feature Card -->
+        <div class="col-md-6 col-lg-4">
+            <div class="portal-card portal-card-hover h-100 p-4 d-flex flex-column" style="background-color: #FFFDF7;">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="module-icon-badge accent-soft-amber">
+                        <i class="bi bi-shield-exclamation"></i>
+                    </div>
+                    <div>
+                        <span class="badge text-bg-warning mb-1">Interactive Practice</span>
+                        <h2 class="h4 fw-bold mb-0">{{ ui.sim_heading }}</h2>
+                    </div>
+                </div>
+                <p class="text-secondary mb-4 flex-grow-1">{{ ui.sim_intro }}</p>
+                <a href="{{ url_for('scam_simulator') }}" class="btn btn-elder btn-portal-green mt-auto">
+                    <i class="bi bi-shield-check"></i> {{ ui.try_scam_sim }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

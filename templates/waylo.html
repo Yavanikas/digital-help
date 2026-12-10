@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.nav_waylo }}{% endblock %}
+
+{% block content %}
+<div id="readableContent" data-page-type="waylo">
+    <!-- Top Header & Windows Agent Bridge -->
+    <div class="portal-card p-4 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <span class="badge rounded-pill text-bg-danger px-3 py-2 mb-2">
+                    <i class="bi bi-record-circle-fill me-1"></i> Waylo Saathi
+                </span>
+                <h1 class="h2 fw-bold mb-1">{{ ui.waylo_heading }}</h1>
+                <p class="text-secondary mb-0">{{ ui.waylo_subtitle }}</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ url_for('static', filename='Waylo-Windows.exe') }}" download="Waylo-Windows.exe" class="btn btn-elder btn-primary fw-bold">
+                    <i class="bi bi-download"></i> Download Windows Red-Dot (.exe)
+                </a>
+                <button type="button" id="wayloLaunchWinBtn" class="btn btn-elder btn-danger fw-bold">
+                    <i class="bi bi-window-desktop"></i> {{ ui.waylo_windows_btn }}
+                </button>
+                <span id="wayloAgentBadge" class="badge rounded-pill text-bg-secondary px-3 py-2 fs-6">
+                    Windows Agent: Checking…
+                </span>
+                <button type="button" class="btn btn-elder btn-outline-dark" data-bs-toggle="modal" data-bs-target="#wayloGeminiModal">
+                    <i class="bi bi-stars"></i> <span id="wayloKeyBtnLabel">{% if has_server_gemini %}AI Vision Ready{% else %}AI Key (Groq/Gemini){% endif %}</span>
+                </button>
+            </div>
+        </div>
+        <div id="wayloLaunchAlert" class="alert mt-3 mb-0 d-none" role="status"></div>
+    </div>
+
+    <!-- Ask Anything Bar (Write + Speech Mic) -->
+    <div class="portal-card p-4 mb-4">
+        <form id="wayloAskForm" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <div class="input-group input-group-lg">
+                    <input type="text" id="wayloQueryInput" class="form-control form-control-elder"
+                           value="{{ initial_query }}"
+                           placeholder="Type or speak any task… e.g. Turn on Dark Mode, Connect to Wi-Fi, Open WhatsApp">
+                    <button type="button" id="wayloMicBtn" class="btn btn-outline-dark px-3 fw-bold" title="Speak your task">
+                        <i class="bi bi-mic-fill"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 d-grid">
+                <button type="submit" id="wayloPlanSubmitBtn" class="btn btn-elder btn-portal-primary">
+                    <i class="bi bi-record-circle"></i> Guide Me Step-by-Step
+                </button>
+            </div>
+        </form>
+        <div id="wayloMicStatus" class="small fw-bold text-danger mt-2 d-none">
+            <i class="bi bi-mic-fill me-1"></i>Listening… speak clearly now.
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+            <span class="small fw-bold text-secondary">Quick Lessons:</span>
+            {% for wl in waylo_lessons %}
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-semibold waylo-lesson-pill"
+                    data-lesson-id="{{ wl.id }}">
+                <i class="bi {{ wl.icon }} me-1"></i>{{ wl.task }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Mode Switcher + Main Workspace -->
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button type="button" id="tabSandboxBtn" class="btn btn-elder btn-dark fw-bold">
+                    <i class="bi bi-display"></i> Browser Practice Sandbox
+                </button>
+                <button type="button" id="tabVisionBtn" class="btn btn-elder btn-outline-dark fw-bold">
+                    <i class="bi bi-broadcast"></i> Live Screen-Share Vision
+                </button>
+            </div>
+
+            <!-- Panel 1: Browser Practice Sandbox (Guided vs Solo Practice Mode) -->
+            <div id="wayloSandboxPanel">
+                <div class="portal-card p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="modeGuidedBtn" class="btn btn-sm btn-danger fw-bold px-3 py-2 rounded-3">
+                            🔴 Guided Mode (Red Dot On)
+                        </button>
+                        <button type="button" id="modeSoloBtn" class="btn btn-sm btn-outline-dark fw-bold px-3 py-2 rounded-3">
+                            🎯 Solo Practice (Hint after 8s / 2 misclicks)
+                        </button>
+                    </div>
+                    <span id="soloStatusBadge" class="badge text-bg-warning text-dark px-3 py-2 d-none">
+                        ⏱ 8s · Misclicks: 0/2
+                    </span>
+                </div>
+
+                <div id="wayloStage" class="waylo-sandbox-stage rounded-4 border border-2 position-relative overflow-hidden shadow">
+                    <!-- Desktop Icons -->
+                    <div class="p-3 d-flex flex-column gap-3 text-white" style="width: 96px;">
+                        <div class="text-center small fw-semibold">💻<br>This PC</div>
+                        <div class="text-center small fw-semibold">🌐<br>Chrome</div>
+                        <div class="text-center small fw-semibold">💬<br>WhatsApp</div>
+                    </div>
+
+                    <!-- App Windows rendered dynamically by waylo.js -->
+                    <div id="wayloWindowLayer"></div>
+
+                    <!-- Taskbar -->
+                    <div class="waylo-taskbar d-flex align-items-center justify-content-between px-3">
+                        <div style="width: 48px;"></div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" data-target-id="start_btn" class="waylo-tb-btn" title="Start">🪟</button>
+                            <button type="button" data-target-id="taskbar_chrome" class="waylo-tb-btn" title="Google Chrome">🌐</button>
+                            <button type="button" data-target-id="taskbar_whatsapp" class="waylo-tb-btn" title="WhatsApp">💬</button>
+                        </div>
+                        <button type="button" data-target-id="taskbar_wifi" class="waylo-tb-btn px-2" title="Quick Settings / Wi-Fi">
+                            📶 🔊
+                        </button>
+                    </div>
+
+                    <!-- Pulsing Red Dot -->
+                    <div id="wayloRedDot" class="waylo-dot-wrap d-none">
+                        <div class="waylo-dot-ring"></div>
+                        <div class="waylo-dot-core" id="wayloRedDotNum">1</div>
+                        <div class="waylo-dot-pill" id="wayloRedDotLabel">Start</div>
+                    </div>
+
+                    <!-- Done Overlay -->
+                    <div id="wayloDoneOverlay" class="waylo-done-overlay d-none">
+                        <div class="bg-white text-dark p-4 rounded-4 text-center shadow-lg" style="max-width: 340px;">
+                            <div class="fs-1 mb-2">🎉</div>
+                            <h3 class="h5 fw-bold mb-2">Well done! Lesson complete!</h3>
+                            <button type="button" id="wayloReplayBtn" class="btn btn-danger fw-bold px-4 py-2 rounded-3">
+                                Practice Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Step Bar -->
+                <div id="wayloActiveStepBar" class="portal-card p-3 mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <span id="wayloStepCounterBadge" class="badge text-bg-danger me-2">1 / 4</span>
+                        <span id="wayloBilingualChip" class="badge text-bg-light border border-danger text-danger fw-bold">Start</span>
+                        <div id="wayloActiveInstruction" class="fw-bold fs-5 mt-1"></div>
+                    </div>
+                    <button type="button" id="wayloSpeakStepBtn" class="btn btn-elder btn-outline-primary">
+                        <i class="bi bi-volume-up-fill"></i> {{ ui.a11y_read_aloud }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel 2: Live Screen-Share + Vision -->
+            <div id="wayloVisionPanel" class="d-none">
+                <div class="portal-card p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="visionStartShareBtn" class="btn btn-elder btn-danger fw-bold">
+                            <i class="bi bi-display"></i> Share Real Windows Screen
+                        </button>
+                        <button type="button" id="visionAnalyzeBtn" class="btn btn-elder btn-outline-danger fw-bold d-none">
+                            🔴 Analyze Screen Now
+                        </button>
+                        <button type="button" id="visionStopShareBtn" class="btn btn-elder btn-outline-secondary d-none">
+                            Stop Share
+                        </button>
+                    </div>
+                    <span id="visionAutoBadge" class="badge text-bg-success d-none">🟢 Live Screen Watch ON</span>
+                </div>
+
+                <div class="position-relative rounded-4 overflow-hidden bg-dark border border-2 d-flex align-items-center justify-content-center" style="min-height: 380px;">
+                    <video id="visionVideo" autoplay playsinline muted class="w-100 h-100 d-none" style="max-height: 460px; object-fit: contain;"></video>
+                    <div id="visionPlaceholder" class="text-center text-white p-4">
+                        <div class="fs-1 mb-2">🖥️</div>
+                        <p class="fw-bold mb-1">Live Windows Screen-Share Vision</p>
+                        <p class="small text-light opacity-75 mb-0">
+                            Share your Windows screen to auto-detect screen changes and place the red dot on the preview, or click <strong>{{ ui.waylo_windows_btn }}</strong> for the system-wide overlay.
+                        </p>
+                    </div>
+                    <div id="visionRedDot" class="waylo-dot-wrap d-none">
+                        <div class="waylo-dot-ring"></div>
+                        <div class="waylo-dot-core">●</div>
+                        <div class="waylo-dot-pill" id="visionRedDotLabel">Target</div>
+                    </div>
+                </div>
+                <div id="visionResultBox" class="portal-card p-3 mt-3 d-none">
+                    <div class="small fw-bold text-danger" id="visionResultTarget"></div>
+                    <div class="fw-bold fs-5" id="visionResultInstr"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Step-by-Step Companion -->
+        <div class="col-lg-4">
+            <div class="portal-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-uppercase text-danger" id="wayloPlanSource">📘 Lesson Bridge</span>
+                    <span class="badge text-bg-light border" id="wayloSidebarCounter">1 / 4</span>
+                </div>
+                <h2 class="h4 fw-bold mb-1" id="wayloPlanTitle">{{ initial_plan.task }}</h2>
+                <p class="small text-secondary mb-3" id="wayloPlanSummary">{{ initial_plan.summary }}</p>
+
+                <div id="wayloStepList" class="d-flex flex-column gap-2 mb-3"></div>
+
+                <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                    <button type="button" id="wayloPrevBtn" class="btn btn-sm btn-outline-dark fw-bold">← Back</button>
+                    <button type="button" id="wayloNextBtn" class="btn btn-sm btn-dark fw-bold">Next →</button>
+                    <button type="button" id="wayloResetBtn" class="btn btn-sm btn-outline-secondary fw-bold ms-auto">Restart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gemini Key Modal -->
+<div class="modal fade" id="wayloGeminiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 p-2">
+            <div class="modal-header border-0">
+                <h3 class="modal-title h5 fw-bold">AI Vision Key (Groq or Gemini)</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-secondary">
+                    Paste your <strong>Groq API key (<code>gsk_...</code>)</strong> for Llama 4 Scout live screen vision, or a <strong>Gemini key (<code>AIza...</code>)</strong>. Stored only for your browser session and passed automatically to the Windows red-dot agent.
+                </p>
+                <input type="password" id="wayloGeminiInput" class="form-control form-control-elder" placeholder="gsk_... or AIza...">
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="wayloSaveKeyBtn" class="btn btn-danger fw-bold">Save for Session</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Windows Agent Setup Modal -->
+<div class="modal fade" id="wayloAgentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 p-2">
+            <div class="modal-header border-0">
+                <h3 class="modal-title h5 fw-bold">Start Windows Red-Dot Overlay Agent</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-secondary">
+                    To show the pulsing red dot directly on top of your real Windows Start button, Settings, Chrome, and WhatsApp, download and double-click <strong>Waylo-Windows.exe</strong> (no setup required):
+                </p>
+                <div class="d-grid mb-3">
+                    <a href="{{ url_for('static', filename='Waylo-Windows.exe') }}" download="Waylo-Windows.exe" class="btn btn-elder btn-danger fw-bold">
+                        <i class="bi bi-download"></i> Download Waylo-Windows.exe
+                    </a>
+                </div>
+                <p class="small text-secondary mb-1">Or run the Python agent in PowerShell:</p>
+                <pre class="bg-dark text-success p-3 rounded-3 small mb-0">cd windows_agent
+pip install -r requirements.txt
+python agent.py</pre>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-danger fw-bold" data-bs-dismiss="modal">Got it</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.WAYLO_BOOTSTRAP = {
+    lang: "{{ lang }}",
+    lessons: {{ waylo_lessons | tojson }},
+    initialPlan: {{ initial_plan | tojson }},
+    initialMode: "{{ initial_mode }}"
+};
+</script>
+<script src="{{ url_for('static', filename='js/waylo.js') }}"></script>
+{% endblock %}

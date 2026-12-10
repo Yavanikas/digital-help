@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.register_heading }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-9 col-lg-7">
+        <div class="portal-card p-4 p-md-5" id="readableContent">
+            <div class="text-center mb-4">
+                <span class="module-icon-badge accent-muted-green mx-auto mb-3"><i class="bi bi-person-plus-fill"></i></span>
+                <h1 class="h2 fw-bold">{{ ui.register_heading }}</h1>
+                <p class="text-secondary mb-0">Your account keeps track of finished lessons and quiz scores privately.</p>
+            </div>
+
+            <form method="post" action="{{ url_for('register') }}">
+                <div class="mb-3">
+                    <label for="full_name" class="form-label fw-bold">{{ ui.full_name_label }}</label>
+                    <input type="text" class="form-control form-control-elder" id="full_name" name="full_name"
+                           value="{{ form_data.get('full_name', '') }}" placeholder="e.g., Lakshmi Devi" required>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="username" class="form-label fw-bold">{{ ui.username_label }}</label>
+                        <input type="text" class="form-control form-control-elder" id="username" name="username"
+                               value="{{ form_data.get('username', '') }}" placeholder="e.g., lakshmi70" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="preferred_language" class="form-label fw-bold">{{ ui.preferred_lang_label }}</label>
+                        <select class="form-select form-select-elder" id="preferred_language" name="preferred_language">
+                            {% for code, info in languages.items() %}
+                            <option value="{{ code }}" {% if form_data.get('preferred_language', lang) == code %}selected{% endif %}>
+                                {{ info.native_name }} ({{ info.name }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-bold">{{ ui.email_label }}</label>
+                    <input type="email" class="form-control form-control-elder" id="email" name="email"
+                           value="{{ form_data.get('email', '') }}" placeholder="e.g., lakshmi@example.com" required>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="password" class="form-label fw-bold">{{ ui.password_label }}</label>
+                        <input type="password" class="form-control form-control-elder" id="password" name="password"
+                               minlength="6" required>
+                        <div class="form-text">At least 6 characters.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirm_password" class="form-label fw-bold">{{ ui.confirm_password_label }}</label>
+                        <input type="password" class="form-control form-control-elder" id="confirm_password" name="confirm_password"
+                               minlength="6" required>
+                    </div>
+                </div>
+
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-elder btn-portal-green">
+                        <i class="bi bi-check-circle-fill"></i> {{ ui.nav_register }}
+                    </button>
+                </div>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center mb-0">
+                Already have an account?
+                <a href="{{ url_for('login') }}" class="fw-bold">{{ ui.nav_login }}</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

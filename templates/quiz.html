@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.quiz_heading }} — {{ loc(module, 'title') }}{% endblock %}
+
+{% block content %}
+<div id="readableContent" data-module-id="{{ module.id }}" data-page-type="quiz">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <a href="{{ url_for('module_detail', module_id=module.id) }}" class="btn btn-elder btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> {{ ui.back_to_module }}
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-elder btn-outline-primary">
+            <i class="bi bi-grid"></i> {{ ui.back_to_dashboard }}
+        </a>
+    </div>
+
+    <div class="portal-card p-4 p-md-5 mb-4">
+        <span class="badge text-bg-primary rounded-pill px-3 py-2 mb-2">{{ ui.quiz_heading }}</span>
+        <h1 class="h2 fw-bold mb-2">{{ loc(module, 'title') }}</h1>
+        <p class="fs-5 text-secondary mb-0">{{ ui.quiz_intro }}</p>
+    </div>
+
+    {% if quiz_result %}
+    <!-- Graded Results View -->
+    <div class="portal-card p-4 p-md-5 mb-4 border-success">
+        <div class="text-center mb-4">
+            <div class="display-4 fw-bold text-success mb-2">{{ quiz_result.score }} / {{ quiz_result.total }} ({{ quiz_result.percentage }}%)</div>
+            <h2 class="h3 fw-bold">{{ ui.your_score }}</h2>
+            {% if quiz_result.saved_to_db %}
+            <p class="text-success fw-semibold mb-3"><i class="bi bi-check-circle-fill me-1"></i>Score saved to your learning progress!</p>
+            {% else %}
+            <p class="text-secondary mb-3">
+                <a href="{{ url_for('login', next=url_for('view_quiz', module_id=module.id)) }}" class="fw-bold">{{ ui.login_to_save }}</a>
+            </p>
+            {% endif %}
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{{ url_for('view_quiz', module_id=module.id) }}" class="btn btn-elder btn-portal-primary">
+                    <i class="bi bi-arrow-repeat"></i> {{ ui.retake_quiz }}
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-elder btn-outline-dark">
+                    <i class="bi bi-grid"></i> {{ ui.back_to_dashboard }}
+                </a>
+            </div>
+        </div>
+
+        <hr class="my-4">
+        <div class="d-flex flex-column gap-3">
+            {% for item in quiz_result.breakdown %}
+            {% set q = item.question %}
+            <div class="p-3 rounded-4 border {% if item.is_correct %}border-success bg-success bg-opacity-10{% else %}border-danger bg-danger bg-opacity-10{% endif %}">
+                <div class="fw-bold mb-1">
+                    {{ ui.question_label }} {{ loop.index }}: {{ loc(q, 'question_text') }}
+                </div>
+                <div class="mb-1">
+                    <strong>Your Answer:</strong> {{ item.chosen or 'Not answered' }} •
+                    <strong>Correct Answer:</strong> {{ q.correct_option }}
+                </div>
+                <div class="text-secondary">{{ loc(q, 'explanation') }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Interactive Quiz Form -->
+    {% if questions %}
+    <form method="post" action="{{ url_for('submit_quiz', module_id=module.id) }}">
+        <div class="d-flex flex-column gap-4 mb-4">
+            {% for q in questions %}
+            <div class="portal-card p-4 quiz-question-card"
+                 data-correct="{{ q.correct_option }}"
+                 data-explanation="{{ loc(q, 'explanation') }}"
+                 data-correct-msg="{{ ui.correct_feedback }}"
+                 data-wrong-msg="{{ ui.wrong_feedback }}">
+                <div class="badge text-bg-light border fw-bold mb-2">{{ ui.question_label }} {{ loop.index }} of {{ questions|length }}</div>
+                <h2 class="h4 fw-bold mb-3">{{ loc(q, 'question_text') }}</h2>
+
+                <div class="d-flex flex-column gap-2">
+                    {% for opt_letter, opt_field in [('A', 'option_a'), ('B', 'option_b'), ('C', 'option_c'), ('D', 'option_d')] %}
+                    <label class="quiz-option-label">
+                        <input class="quiz-option-input" type="radio" name="question_{{ q.id }}" value="{{ opt_letter }}" required>
+                        <span><strong>{{ opt_letter }}.</strong> {{ loc(q, opt_field) }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div class="instant-feedback d-none" role="status" aria-live="polite"></div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center portal-card p-4">
+            <button type="submit" class="btn btn-elder btn-portal-green">
+                <i class="bi bi-check2-all"></i> {{ ui.submit_quiz }}
+            </button>
+            <a href="{{ url_for('view_quiz', module_id=module.id) }}" class="btn btn-elder btn-outline-secondary">
+                <i class="bi bi-arrow-repeat"></i> {{ ui.retake_quiz }}
+            </a>
+        </div>
+    </form>
+    {% else %}
+    <div class="portal-card p-4">
+        <p class="mb-0">No quiz questions are available for this module yet.</p>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if recent_attempts %}
+    <div class="portal-card p-4 mt-4">
+        <h3 class="h5 fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>{{ ui.recent_quiz_scores }}</h3>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in recent_attempts %}
+                    <tr>
+                        <td class="fw-bold">{{ att.score }} / {{ att.total_questions }}</td>
+                        <td><span class="badge text-bg-success fs-6">{{ att.percentage }}%</span></td>
+                        <td>{{ att.attempted_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
